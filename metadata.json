@@ -1,0 +1,6 @@
+{
+  "name": "ابزار من",
+  "description": "نسخه ۳: حالت آفلاین و همگام‌سازی خودکار، نرخ لحظه‌ای لیر و تبدیل به تومان، ورود با اثرانگشت، حسابداری دستمزد لیر با عکس کارگاه و ابزارهای پیشرفته چیدمان موزائیک",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

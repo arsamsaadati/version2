@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پنل مدیریت کافی نت من • موزائیک کار</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">پنل مدیریت کافی‌نت</span>
+        <h1>مدیریت سفارش‌ها و پیگیری کافی نت من</h1>
+      </div>
+      <div id="authArea" class="auth-area">
+        <button id="googleSignInBtn" class="btn primary">ورود با حساب گوگل</button>
+        <div id="userChip" class="user-chip hidden">
+          <span id="userEmail"></span>
+          <button id="signOutBtn" class="btn secondary">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="authPromptCard" class="card center-card">
+        <h2>اتصال همزمان به دیتابیس کلود اپلیکیشن</h2>
+        <p>
+          برای مشاهده و پاسخ‌گویی به سفارش‌های ثبت‌شده در تب «کافی نت من» اپلیکیشن موبایل، با همان حساب گوگل خود وارد شوید.
+        </p>
+        <p class="hint">
+          پروژه Firebase: <code>gen-lang-client-0413516718</code> • دیتابیس: <code>ai-studio-android-be010625-7225-40cd-afa0-dd1058dc534a</code>
+        </p>
+      </section>
+
+      <section id="dashboardSection" class="hidden">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>کل سفارش‌ها</span>
+            <strong id="statTotal">0</strong>
+          </div>
+          <div class="stat-card warn">
+            <span>در انتظار / در حال انجام</span>
+            <strong id="statActive">0</strong>
+          </div>
+          <div class="stat-card ok">
+            <span>تکمیل شده</span>
+            <strong id="statDone">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>جمع تعرفه‌ها (تومان)</span>
+            <strong id="statRevenue">0</strong>
+          </div>
+        </div>
+
+        <div class="toolbar card">
+          <input id="searchInput" type="search" placeholder="جستجو نام متقاضی، خدمت، شماره تماس یا کد ملی..." />
+          <select id="statusFilter">
+            <option value="ALL">همه وضعیت‌ها</option>
+            <option value="PENDING">در انتظار بررسی</option>
+            <option value="IN_PROGRESS">در حال انجام</option>
+            <option value="NEEDS_INFO">نیاز به مدرک / توضیح</option>
+            <option value="COMPLETED">تکمیل شده</option>
+            <option value="REJECTED">رد شده</option>
+          </select>
+        </div>
+
+        <div id="ordersList" class="orders-grid"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

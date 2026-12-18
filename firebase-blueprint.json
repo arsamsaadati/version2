@@ -1,0 +1,311 @@
+{
+  "entities": {
+    "CraftsmanSettings": {
+      "title": "CraftsmanSettings",
+      "description": "User settings including bilingual language, biometric lock, TRY daily wage, live rate source, and target goal configuration.",
+      "type": "object",
+      "properties": {
+        "languageCode": { "type": "string", "enum": ["fa", "tr"] },
+        "selectedThemeId": { "type": "string" },
+        "appLockEnabled": { "type": "boolean" },
+        "biometricEnabled": { "type": "boolean" },
+        "autoLiveRateEnabled": { "type": "boolean" },
+        "rateSourceMode": { "type": "string", "enum": ["BOTH", "TGJU", "ALANCHAND"] },
+        "appUsername": { "type": "string" },
+        "appPasswordHash": { "type": "string" },
+        "defaultDailyWageLira": { "type": "number" },
+        "defaultDailyWageToman": { "type": "integer" },
+        "liraRateToman": { "type": "integer" },
+        "savingsGoalLira": { "type": "number" },
+        "targetCycleDays": { "type": "integer" },
+        "autoCalcGoalDays": { "type": "boolean" },
+        "cycleStartDateIso": { "type": "string" },
+        "goalMetricMode": { "type": "string", "enum": ["BALANCE", "EARNED", "RECEIVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["languageCode", "appLockEnabled", "appUsername", "appPasswordHash", "defaultDailyWageToman", "liraRateToman", "createdAt", "updatedAt"]
+    },
+    "Craftsman": {
+      "title": "Craftsman",
+      "description": "Master craftsman or employer profile for work log assignment and Lira wage tracking.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "specialty": { "type": "string" },
+        "dailyWageLira": { "type": "number" },
+        "dailyWageToman": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "dailyWageToman", "active", "createdAt", "updatedAt"]
+    },
+    "WorkLogEntry": {
+      "title": "WorkLogEntry",
+      "description": "Daily work or holiday/off log with Lira wage, shift type, area worked, and optional site photo.",
+      "type": "object",
+      "properties": {
+        "dateIso": { "type": "string" },
+        "jalaliDateStr": { "type": "string" },
+        "worked": { "type": "boolean" },
+        "shiftType": { "type": "string", "enum": ["FULL", "HALF", "OVERTIME", "OFF"] },
+        "craftsmanId": { "type": "string" },
+        "craftsmanName": { "type": "string" },
+        "projectTitle": { "type": "string" },
+        "areaSqM": { "type": "number" },
+        "wageLira": { "type": "number" },
+        "bonusLira": { "type": "number" },
+        "wageToman": { "type": "integer" },
+        "liraRateAtDate": { "type": "integer" },
+        "photoPath": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateIso", "jalaliDateStr", "worked", "craftsmanId", "craftsmanName", "wageToman", "liraRateAtDate", "createdAt", "updatedAt"]
+    },
+    "PaymentEntry": {
+      "title": "PaymentEntry",
+      "description": "Payment received record in TRY and Toman linked to a craftsman.",
+      "type": "object",
+      "properties": {
+        "dateIso": { "type": "string" },
+        "jalaliDateStr": { "type": "string" },
+        "craftsmanId": { "type": "string" },
+        "craftsmanName": { "type": "string" },
+        "amountLira": { "type": "number" },
+        "amountToman": { "type": "integer" },
+        "liraRateAtDate": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["LIRA", "CASH", "CARD", "TRANSFER"] },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateIso", "jalaliDateStr", "craftsmanId", "craftsmanName", "amountToman", "liraRateAtDate", "paymentMethod", "createdAt", "updatedAt"]
+    },
+    "SitePhotoEntry": {
+      "title": "SitePhotoEntry",
+      "description": "Worksite and building photo metadata stored per user.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "craftsmanName": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "jalaliDateStr": { "type": "string" },
+        "localPath": { "type": "string" },
+        "caption": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "dateIso", "jalaliDateStr", "localPath", "createdAt"]
+    },
+    "PersonalAccount": {
+      "title": "PersonalAccount",
+      "description": "Cashbox, bank card, vault, or gold reserve account for multi-account commercial accounting.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["CASH", "BANK", "VAULT", "GOLD_FUND"] },
+        "openingBalanceToman": { "type": "integer" },
+        "bankName": { "type": "string" },
+        "cardLast4": { "type": "string" },
+        "isDefault": { "type": "boolean" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "accountType", "openingBalanceToman", "isDefault", "createdAt", "updatedAt"]
+    },
+    "PersonalFinanceEntry": {
+      "title": "PersonalFinanceEntry",
+      "description": "Commercial-grade personal accounting ledger entry for cash balance inflows, expenses, debts, receivables, and internal transfers.",
+      "type": "object",
+      "properties": {
+        "entryType": { "type": "string", "enum": ["BALANCE_IN", "EXPENSE", "DEBT", "RECEIVABLE", "TRANSFER"] },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["FOOD", "HOUSING", "TRANSPORT", "BILLS", "FAMILY", "HEALTH", "LEISURE", "SAVINGS", "SALARY", "BUSINESS_SALE", "INVENTORY", "EQUIPMENT", "RENT", "TAX_FEE", "OTHER"] },
+        "amountToman": { "type": "integer" },
+        "amountLira": { "type": "number" },
+        "dateIso": { "type": "string" },
+        "jalaliDateStr": { "type": "string" },
+        "settled": { "type": "boolean" },
+        "counterparty": { "type": "string" },
+        "accountId": { "type": "string" },
+        "toAccountId": { "type": "string" },
+        "paymentInstrument": { "type": "string", "enum": ["CASH", "CARD", "TRANSFER", "CHEQUE", "PROMISSORY"] },
+        "referenceNo": { "type": "string" },
+        "dueDateIso": { "type": "string" },
+        "jalaliDueDateStr": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryType", "title", "category", "amountToman", "dateIso", "jalaliDateStr", "settled", "createdAt", "updatedAt"]
+    },
+    "PersonalPurchaseGoal": {
+      "title": "PersonalPurchaseGoal",
+      "description": "Personal purchase goal (e.g. refrigerator purchase) with target and saved progress in Toman.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "targetToman": { "type": "integer" },
+        "savedToman": { "type": "integer" },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "targetToman", "savedToman", "priority", "createdAt", "updatedAt"]
+    },
+    "AiMemoryNote": {
+      "title": "AiMemoryNote",
+      "description": "User-taught rules, learned traits, behaviors, legal matters, and personal facts remembered by the AI companion.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["TRAIT", "BEHAVIOR", "TAUGHT_RULE", "LEGAL_MATTER", "PERSONAL_FACT"] },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "source": { "type": "string", "enum": ["USER_TAUGHT", "AI_LEARNED"] },
+        "pinned": { "type": "boolean" },
+        "clientTimeMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "title", "content", "source", "pinned", "clientTimeMs", "createdAt", "updatedAt"]
+    },
+    "AiChatRecord": {
+      "title": "AiChatRecord",
+      "description": "Persistent AI conversation turns supporting offline queuing and automatic online upgrade.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["USER", "MODEL"] },
+        "mode": { "type": "string", "enum": ["FRIEND_COACH", "FINANCE_MASTERMIND", "IRANIAN_LAWYER", "CAREER_GROWTH"] },
+        "text": { "type": "string" },
+        "status": { "type": "string", "enum": ["SYNCED", "PENDING_OFFLINE", "OFFLINE_DRAFT"] },
+        "clientTimeMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "mode", "text", "status", "clientTimeMs", "createdAt", "updatedAt"]
+    },
+    "AiTrainingSample": {
+      "title": "AiTrainingSample",
+      "description": "User-authored Q&A training example, priority weight, and RLHF feedback score for standalone AI training and offline compilation.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["TRAIT", "BEHAVIOR", "TAUGHT_RULE", "LEGAL_MATTER", "PERSONAL_FACT"] },
+        "userPrompt": { "type": "string" },
+        "idealResponse": { "type": "string" },
+        "ruleNote": { "type": "string" },
+        "weight": { "type": "integer" },
+        "feedbackScore": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "clientTimeMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "userPrompt", "idealResponse", "ruleNote", "weight", "feedbackScore", "active", "clientTimeMs", "createdAt", "updatedAt"]
+    },
+    "MlmVpnProfile": {
+      "title": "MlmVpnProfile",
+      "description": "Parsed MLM VPN tunnel profile from custom URIs, WireGuard INI, subscription links, or self-hosted MLM Studio.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "protocol": { "type": "string", "enum": ["VLESS", "VMESS", "TROJAN", "SHADOWSOCKS", "WIREGUARD", "MASQUE"] },
+        "host": { "type": "string" },
+        "port": { "type": "integer" },
+        "rawUri": { "type": "string" },
+        "engineType": { "type": "string" },
+        "sni": { "type": "string" },
+        "country": { "type": "string" },
+        "latencyMs": { "type": "integer" },
+        "isHealthy": { "type": "boolean" },
+        "source": { "type": "string", "enum": ["CUSTOM", "SUBSCRIPTION", "STUDIO"] },
+        "clientTimeMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "protocol", "host", "port", "rawUri", "engineType", "sni", "country", "latencyMs", "isHealthy", "source", "clientTimeMs", "createdAt", "updatedAt"]
+    },
+    "KafinetOrder": {
+      "title": "KafinetOrder",
+      "description": "E-government and digital cybercafe service request synchronized with the web admin panel.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string" },
+        "serviceTitle": { "type": "string" },
+        "category": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "nationalCodeOrRef": { "type": "string" },
+        "phone": { "type": "string" },
+        "description": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "attachmentMime": { "type": "string" },
+        "feeToman": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "NEEDS_INFO", "COMPLETED", "REJECTED"] },
+        "adminReply": { "type": "string" },
+        "jalaliDateStr": { "type": "string" },
+        "clientTimeMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceId", "serviceTitle", "category", "applicantName", "nationalCodeOrRef", "phone", "description", "attachmentName", "attachmentMime", "feeToman", "status", "adminReply", "jalaliDateStr", "clientTimeMs", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CraftsmanSettings" },
+      "description": "User configuration profile document"
+    },
+    "/users/{userId}/craftsmen/{craftsmanId}": {
+      "schema": { "$ref": "#/entities/Craftsman" },
+      "description": "User-managed master craftsmen list"
+    },
+    "/users/{userId}/workLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WorkLogEntry" },
+      "description": "Daily work and off-day entries"
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentEntry" },
+      "description": "Payments received"
+    },
+    "/users/{userId}/sitePhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/SitePhotoEntry" },
+      "description": "Building and job site photo records"
+    },
+    "/users/{userId}/personalAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/PersonalAccount" },
+      "description": "Multi-account cashboxes, bank cards, vaults, and gold reserves"
+    },
+    "/users/{userId}/personalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/PersonalFinanceEntry" },
+      "description": "Commercial-grade personal balances, transfers, debts, receivables, and expenses"
+    },
+    "/users/{userId}/personalGoals/{goalId}": {
+      "schema": { "$ref": "#/entities/PersonalPurchaseGoal" },
+      "description": "Personal purchase goals managed independently from trade work logs"
+    },
+    "/users/{userId}/aiMemory/{memoryId}": {
+      "schema": { "$ref": "#/entities/AiMemoryNote" },
+      "description": "Teachable AI memories, learned behaviors, personality traits, and legal context"
+    },
+    "/users/{userId}/aiMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiChatRecord" },
+      "description": "Offline-capable AI consultation conversation log"
+    },
+    "/users/{userId}/aiTrainingPairs/{pairId}": {
+      "schema": { "$ref": "#/entities/AiTrainingSample" },
+      "description": "Teachable AI Q&A training pairs compiled into offline Part 5 weights"
+    },
+    "/users/{userId}/vpnProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/MlmVpnProfile" },
+      "description": "MLM VPN server profiles and probed health metrics"
+    },
+    "/users/{userId}/kafinetOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/KafinetOrder" },
+      "description": "Kafinet Man online cybercafe service orders synced with web admin"
+    }
+  }
+}

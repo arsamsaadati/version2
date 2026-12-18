@@ -1,0 +1,422 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidSettings(data) {
+      return data.languageCode in ['fa', 'tr'] &&
+             (!('selectedThemeId' in data) || (data.selectedThemeId is string && data.selectedThemeId.size() >= 1 && data.selectedThemeId.size() <= 40)) &&
+             data.appLockEnabled is bool &&
+             (!('biometricEnabled' in data) || data.biometricEnabled is bool) &&
+             (!('autoLiveRateEnabled' in data) || data.autoLiveRateEnabled is bool) &&
+             (!('rateSourceMode' in data) || data.rateSourceMode in ['BOTH', 'TGJU', 'ALANCHAND']) &&
+             data.appUsername is string && data.appUsername.size() >= 2 && data.appUsername.size() <= 40 &&
+             data.appPasswordHash is string && data.appPasswordHash.size() >= 10 && data.appPasswordHash.size() <= 180 &&
+             (!('defaultDailyWageLira' in data) || (data.defaultDailyWageLira is number && data.defaultDailyWageLira >= 0 && data.defaultDailyWageLira <= 1000000)) &&
+             data.defaultDailyWageToman is int && data.defaultDailyWageToman >= 0 && data.defaultDailyWageToman <= 500000000 &&
+             data.liraRateToman is int && data.liraRateToman >= 1 && data.liraRateToman <= 10000000 &&
+             (!('savingsGoalLira' in data) || (data.savingsGoalLira is number && data.savingsGoalLira >= 0 && data.savingsGoalLira <= 100000000)) &&
+             (!('targetCycleDays' in data) || (data.targetCycleDays is int && data.targetCycleDays >= 1 && data.targetCycleDays <= 3650)) &&
+             (!('autoCalcGoalDays' in data) || data.autoCalcGoalDays is bool) &&
+             (!('cycleStartDateIso' in data) || (data.cycleStartDateIso is string && data.cycleStartDateIso.size() <= 10)) &&
+             (!('goalMetricMode' in data) || data.goalMetricMode in ['BALANCE', 'EARNED', 'RECEIVED']) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCraftsman(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             (!('specialty' in data) || (data.specialty is string && data.specialty.size() <= 60)) &&
+             (!('dailyWageLira' in data) || (data.dailyWageLira is number && data.dailyWageLira >= 0 && data.dailyWageLira <= 1000000)) &&
+             data.dailyWageToman is int && data.dailyWageToman >= 0 && data.dailyWageToman <= 500000000 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWorkLog(data) {
+      return data.dateIso is string && data.dateIso.size() == 10 &&
+             data.jalaliDateStr is string && data.jalaliDateStr.size() == 10 &&
+             data.worked is bool &&
+             (!('shiftType' in data) || data.shiftType in ['FULL', 'HALF', 'OVERTIME', 'OFF']) &&
+             data.craftsmanId is string && data.craftsmanId.size() <= 128 &&
+             data.craftsmanName is string && data.craftsmanName.size() <= 80 &&
+             (!('projectTitle' in data) || (data.projectTitle is string && data.projectTitle.size() <= 100)) &&
+             (!('areaSqM' in data) || (data.areaSqM is number && data.areaSqM >= 0 && data.areaSqM <= 100000)) &&
+             (!('wageLira' in data) || (data.wageLira is number && data.wageLira >= 0 && data.wageLira <= 1000000)) &&
+             (!('bonusLira' in data) || (data.bonusLira is number && data.bonusLira >= -1000000 && data.bonusLira <= 1000000)) &&
+             data.wageToman is int && data.wageToman >= 0 && data.wageToman <= 500000000 &&
+             data.liraRateAtDate is int && data.liraRateAtDate >= 1 && data.liraRateAtDate <= 10000000 &&
+             (!('photoPath' in data) || (data.photoPath is string && data.photoPath.size() <= 350)) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPayment(data) {
+      return data.dateIso is string && data.dateIso.size() == 10 &&
+             data.jalaliDateStr is string && data.jalaliDateStr.size() == 10 &&
+             data.craftsmanId is string && data.craftsmanId.size() <= 128 &&
+             data.craftsmanName is string && data.craftsmanName.size() >= 1 && data.craftsmanName.size() <= 80 &&
+             (!('amountLira' in data) || (data.amountLira is number && data.amountLira >= 0 && data.amountLira <= 10000000)) &&
+             data.amountToman is int && data.amountToman > 0 && data.amountToman <= 2000000000 &&
+             data.liraRateAtDate is int && data.liraRateAtDate >= 1 && data.liraRateAtDate <= 10000000 &&
+             data.paymentMethod in ['CASH', 'CARD', 'TRANSFER', 'LIRA'] &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSitePhoto(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             (!('craftsmanName' in data) || (data.craftsmanName is string && data.craftsmanName.size() <= 80)) &&
+             data.dateIso is string && data.dateIso.size() == 10 &&
+             data.jalaliDateStr is string && data.jalaliDateStr.size() == 10 &&
+             data.localPath is string && data.localPath.size() >= 1 && data.localPath.size() <= 350 &&
+             (!('caption' in data) || (data.caption is string && data.caption.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidPersonalAccount(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.accountType in ['CASH', 'BANK', 'VAULT', 'GOLD_FUND'] &&
+             data.openingBalanceToman is int && data.openingBalanceToman >= -10000000000 && data.openingBalanceToman <= 10000000000 &&
+             (!('bankName' in data) || (data.bankName is string && data.bankName.size() <= 60)) &&
+             (!('cardLast4' in data) || (data.cardLast4 is string && data.cardLast4.size() <= 8)) &&
+             data.isDefault is bool &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPersonalEntry(data) {
+      return data.entryType in ['BALANCE_IN', 'EXPENSE', 'DEBT', 'RECEIVABLE', 'TRANSFER'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.category in ['FOOD', 'HOUSING', 'TRANSPORT', 'BILLS', 'FAMILY', 'HEALTH', 'LEISURE', 'SAVINGS', 'SALARY', 'BUSINESS_SALE', 'INVENTORY', 'EQUIPMENT', 'RENT', 'TAX_FEE', 'OTHER'] &&
+             data.amountToman is int && data.amountToman >= 1 && data.amountToman <= 10000000000 &&
+             (!('amountLira' in data) || (data.amountLira is number && data.amountLira >= 0 && data.amountLira <= 100000000)) &&
+             data.dateIso is string && data.dateIso.size() == 10 &&
+             data.jalaliDateStr is string && data.jalaliDateStr.size() == 10 &&
+             data.settled is bool &&
+             (!('counterparty' in data) || (data.counterparty is string && data.counterparty.size() <= 80)) &&
+             (!('accountId' in data) || (data.accountId is string && data.accountId.size() <= 128)) &&
+             (!('toAccountId' in data) || (data.toAccountId is string && data.toAccountId.size() <= 128)) &&
+             (!('paymentInstrument' in data) || data.paymentInstrument in ['CASH', 'CARD', 'TRANSFER', 'CHEQUE', 'PROMISSORY']) &&
+             (!('referenceNo' in data) || (data.referenceNo is string && data.referenceNo.size() <= 60)) &&
+             (!('dueDateIso' in data) || (data.dueDateIso is string && data.dueDateIso.size() <= 10)) &&
+             (!('jalaliDueDateStr' in data) || (data.jalaliDueDateStr is string && data.jalaliDueDateStr.size() <= 10)) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPersonalGoal(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.targetToman is int && data.targetToman >= 1 && data.targetToman <= 10000000000 &&
+             data.savedToman is int && data.savedToman >= 0 && data.savedToman <= 10000000000 &&
+             data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiMemory(data) {
+      return data.category in ['TRAIT', 'BEHAVIOR', 'TAUGHT_RULE', 'LEGAL_MATTER', 'PERSONAL_FACT'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 600 &&
+             data.source in ['USER_TAUGHT', 'AI_LEARNED'] &&
+             data.pinned is bool &&
+             data.clientTimeMs is int && data.clientTimeMs >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiChatRecord(data) {
+      return data.role in ['USER', 'MODEL'] &&
+             data.mode in ['FRIEND_COACH', 'FINANCE_MASTERMIND', 'IRANIAN_LAWYER', 'CAREER_GROWTH'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 6000 &&
+             data.status in ['SYNCED', 'PENDING_OFFLINE', 'OFFLINE_DRAFT'] &&
+             data.clientTimeMs is int && data.clientTimeMs >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiTrainingSample(data) {
+      return data.category in ['TRAIT', 'BEHAVIOR', 'TAUGHT_RULE', 'LEGAL_MATTER', 'PERSONAL_FACT'] &&
+             data.userPrompt is string && data.userPrompt.size() >= 1 && data.userPrompt.size() <= 800 &&
+             data.idealResponse is string && data.idealResponse.size() >= 1 && data.idealResponse.size() <= 2000 &&
+             data.ruleNote is string && data.ruleNote.size() <= 400 &&
+             data.weight is int && data.weight >= 1 && data.weight <= 5 &&
+             data.feedbackScore is int && data.feedbackScore >= -1 && data.feedbackScore <= 1 &&
+             data.active is bool &&
+             data.clientTimeMs is int && data.clientTimeMs >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidVpnProfile(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.protocol in ['VLESS', 'VMESS', 'TROJAN', 'SHADOWSOCKS', 'WIREGUARD', 'MASQUE'] &&
+             data.host is string && data.host.size() >= 1 && data.host.size() <= 200 &&
+             data.port is int && data.port >= 1 && data.port <= 65535 &&
+             data.rawUri is string && data.rawUri.size() <= 2000 &&
+             data.engineType is string && data.engineType.size() >= 1 && data.engineType.size() <= 40 &&
+             data.sni is string && data.sni.size() <= 120 &&
+             data.country is string && data.country.size() >= 1 && data.country.size() <= 24 &&
+             data.latencyMs is int && data.latencyMs >= -1 && data.latencyMs <= 60000 &&
+             data.isHealthy is bool &&
+             data.source in ['CUSTOM', 'SUBSCRIPTION', 'STUDIO'] &&
+             data.clientTimeMs is int && data.clientTimeMs >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidKafinetOrder(data) {
+      return data.serviceId is string && data.serviceId.size() <= 80 &&
+             data.serviceTitle is string && data.serviceTitle.size() >= 1 && data.serviceTitle.size() <= 120 &&
+             data.category is string && data.category.size() <= 40 &&
+             data.applicantName is string && data.applicantName.size() >= 1 && data.applicantName.size() <= 80 &&
+             data.nationalCodeOrRef is string && data.nationalCodeOrRef.size() <= 60 &&
+             data.phone is string && data.phone.size() <= 30 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.attachmentName is string && data.attachmentName.size() <= 160 &&
+             data.attachmentMime is string && data.attachmentMime.size() <= 80 &&
+             data.feeToman is int && data.feeToman >= 0 && data.feeToman <= 1000000000 &&
+             data.status in ['PENDING', 'IN_PROGRESS', 'NEEDS_INFO', 'COMPLETED', 'REJECTED'] &&
+             data.adminReply is string && data.adminReply.size() <= 1000 &&
+             data.jalaliDateStr is string && data.jalaliDateStr.size() <= 12 &&
+             data.clientTimeMs is int && data.clientTimeMs >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       settingId == 'profile' &&
+                       incoming().keys().hasAll(['languageCode', 'appLockEnabled', 'appUsername', 'appPasswordHash', 'defaultDailyWageToman', 'liraRateToman', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['languageCode', 'selectedThemeId', 'appLockEnabled', 'biometricEnabled', 'autoLiveRateEnabled', 'rateSourceMode', 'appUsername', 'appPasswordHash', 'defaultDailyWageLira', 'defaultDailyWageToman', 'liraRateToman', 'savingsGoalLira', 'targetCycleDays', 'autoCalcGoalDays', 'cycleStartDateIso', 'goalMetricMode', 'createdAt', 'updatedAt']) &&
+                       isValidSettings(incoming());
+      allow update: if isOwner(userId) &&
+                       settingId == 'profile' &&
+                       isValidSettings(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['languageCode', 'selectedThemeId', 'appLockEnabled', 'biometricEnabled', 'autoLiveRateEnabled', 'rateSourceMode', 'appUsername', 'appPasswordHash', 'defaultDailyWageLira', 'defaultDailyWageToman', 'liraRateToman', 'savingsGoalLira', 'targetCycleDays', 'autoCalcGoalDays', 'cycleStartDateIso', 'goalMetricMode', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/craftsmen/{craftsmanId} {
+      allow get: if isOwner(userId) && isValidId(craftsmanId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(craftsmanId) &&
+                       incoming().keys().hasAll(['name', 'dailyWageToman', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'phone', 'specialty', 'dailyWageLira', 'dailyWageToman', 'active', 'createdAt', 'updatedAt']) &&
+                       isValidCraftsman(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(craftsmanId) &&
+                       isValidCraftsman(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'specialty', 'dailyWageLira', 'dailyWageToman', 'active', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(craftsmanId);
+    }
+
+    match /users/{userId}/workLogs/{logId} {
+      allow get: if isOwner(userId) && isValidId(logId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll(['dateIso', 'jalaliDateStr', 'worked', 'craftsmanId', 'craftsmanName', 'wageToman', 'liraRateAtDate', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['dateIso', 'jalaliDateStr', 'worked', 'shiftType', 'craftsmanId', 'craftsmanName', 'projectTitle', 'areaSqM', 'wageLira', 'bonusLira', 'wageToman', 'liraRateAtDate', 'photoPath', 'note', 'createdAt', 'updatedAt']) &&
+                       isValidWorkLog(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       isValidWorkLog(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['dateIso', 'jalaliDateStr', 'worked', 'shiftType', 'craftsmanId', 'craftsmanName', 'projectTitle', 'areaSqM', 'wageLira', 'bonusLira', 'wageToman', 'liraRateAtDate', 'photoPath', 'note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+
+    match /users/{userId}/payments/{paymentId} {
+      allow get: if isOwner(userId) && isValidId(paymentId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(paymentId) &&
+                       incoming().keys().hasAll(['dateIso', 'jalaliDateStr', 'craftsmanId', 'craftsmanName', 'amountToman', 'liraRateAtDate', 'paymentMethod', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['dateIso', 'jalaliDateStr', 'craftsmanId', 'craftsmanName', 'amountLira', 'amountToman', 'liraRateAtDate', 'paymentMethod', 'note', 'createdAt', 'updatedAt']) &&
+                       isValidPayment(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(paymentId) &&
+                       isValidPayment(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['dateIso', 'jalaliDateStr', 'craftsmanId', 'craftsmanName', 'amountLira', 'amountToman', 'liraRateAtDate', 'paymentMethod', 'note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(paymentId);
+    }
+
+    match /users/{userId}/sitePhotos/{photoId} {
+      allow get: if isOwner(userId) && isValidId(photoId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(photoId) &&
+                       incoming().keys().hasAll(['title', 'dateIso', 'jalaliDateStr', 'localPath', 'createdAt']) &&
+                       incoming().keys().hasOnly(['title', 'craftsmanName', 'dateIso', 'jalaliDateStr', 'localPath', 'caption', 'createdAt']) &&
+                       isValidSitePhoto(incoming());
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(photoId);
+    }
+
+    match /users/{userId}/personalAccounts/{accountId} {
+      allow get: if isOwner(userId) && isValidId(accountId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       incoming().keys().hasAll(['name', 'accountType', 'openingBalanceToman', 'isDefault', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'accountType', 'openingBalanceToman', 'bankName', 'cardLast4', 'isDefault', 'note', 'createdAt', 'updatedAt']) &&
+                       isValidPersonalAccount(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       isValidPersonalAccount(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'accountType', 'openingBalanceToman', 'bankName', 'cardLast4', 'isDefault', 'note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(accountId);
+    }
+
+    match /users/{userId}/personalEntries/{entryId} {
+      allow get: if isOwner(userId) && isValidId(entryId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().keys().hasAll(['entryType', 'title', 'category', 'amountToman', 'dateIso', 'jalaliDateStr', 'settled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['entryType', 'title', 'category', 'amountToman', 'amountLira', 'dateIso', 'jalaliDateStr', 'settled', 'counterparty', 'accountId', 'toAccountId', 'paymentInstrument', 'referenceNo', 'dueDateIso', 'jalaliDueDateStr', 'note', 'createdAt', 'updatedAt']) &&
+                       isValidPersonalEntry(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       isValidPersonalEntry(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['entryType', 'title', 'category', 'amountToman', 'amountLira', 'dateIso', 'jalaliDateStr', 'settled', 'counterparty', 'accountId', 'toAccountId', 'paymentInstrument', 'referenceNo', 'dueDateIso', 'jalaliDueDateStr', 'note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/personalGoals/{goalId} {
+      allow get: if isOwner(userId) && isValidId(goalId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(goalId) &&
+                       incoming().keys().hasAll(['title', 'targetToman', 'savedToman', 'priority', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'targetToman', 'savedToman', 'priority', 'note', 'createdAt', 'updatedAt']) &&
+                       isValidPersonalGoal(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(goalId) &&
+                       isValidPersonalGoal(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetToman', 'savedToman', 'priority', 'note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(goalId);
+    }
+
+    match /users/{userId}/aiMemory/{memoryId} {
+      allow get: if isOwner(userId) && isValidId(memoryId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(memoryId) &&
+                       incoming().keys().hasAll(['category', 'title', 'content', 'source', 'pinned', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['category', 'title', 'content', 'source', 'pinned', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       isValidAiMemory(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(memoryId) &&
+                       isValidAiMemory(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'content', 'source', 'pinned', 'clientTimeMs', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(memoryId);
+    }
+
+    match /users/{userId}/aiMessages/{messageId} {
+      allow get: if isOwner(userId) && isValidId(messageId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(messageId) &&
+                       incoming().keys().hasAll(['role', 'mode', 'text', 'status', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['role', 'mode', 'text', 'status', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       isValidAiChatRecord(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(messageId) &&
+                       isValidAiChatRecord(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['role', 'mode', 'text', 'status', 'clientTimeMs', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(messageId);
+    }
+
+    match /users/{userId}/aiTrainingPairs/{pairId} {
+      allow get: if isOwner(userId) && isValidId(pairId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(pairId) &&
+                       incoming().keys().hasAll(['category', 'userPrompt', 'idealResponse', 'ruleNote', 'weight', 'feedbackScore', 'active', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['category', 'userPrompt', 'idealResponse', 'ruleNote', 'weight', 'feedbackScore', 'active', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       isValidAiTrainingSample(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(pairId) &&
+                       isValidAiTrainingSample(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['category', 'userPrompt', 'idealResponse', 'ruleNote', 'weight', 'feedbackScore', 'active', 'clientTimeMs', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(pairId);
+    }
+
+    match /users/{userId}/vpnProfiles/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().keys().hasAll(['name', 'protocol', 'host', 'port', 'rawUri', 'engineType', 'sni', 'country', 'latencyMs', 'isHealthy', 'source', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'protocol', 'host', 'port', 'rawUri', 'engineType', 'sni', 'country', 'latencyMs', 'isHealthy', 'source', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       isValidVpnProfile(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       isValidVpnProfile(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'protocol', 'host', 'port', 'rawUri', 'engineType', 'sni', 'country', 'latencyMs', 'isHealthy', 'source', 'clientTimeMs', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+
+    match /users/{userId}/kafinetOrders/{orderId} {
+      allow get: if isOwner(userId) && isValidId(orderId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(orderId) &&
+                       incoming().keys().hasAll(['serviceId', 'serviceTitle', 'category', 'applicantName', 'nationalCodeOrRef', 'phone', 'description', 'attachmentName', 'attachmentMime', 'feeToman', 'status', 'adminReply', 'jalaliDateStr', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['serviceId', 'serviceTitle', 'category', 'applicantName', 'nationalCodeOrRef', 'phone', 'description', 'attachmentName', 'attachmentMime', 'feeToman', 'status', 'adminReply', 'jalaliDateStr', 'clientTimeMs', 'createdAt', 'updatedAt']) &&
+                       isValidKafinetOrder(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(orderId) &&
+                       isValidKafinetOrder(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['applicantName', 'nationalCodeOrRef', 'phone', 'description', 'attachmentName', 'attachmentMime', 'status', 'adminReply', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(orderId);
+    }
+  }
+}

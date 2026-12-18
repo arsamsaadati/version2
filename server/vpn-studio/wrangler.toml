@@ -1,0 +1,13 @@
+name = "mlmvpn-studio-server"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+STUDIO_ROUTE = "/mlmvpn"
+VPN_DOMAIN = "edge.yourdomain.com"
+VPN_CDN_HOST = "www.cloudflare.com"
+VLESS_UUID = "11111111-2222-4333-8444-555555555555"
+REALITY_SHORT_ID = "a1b2c3d4"
+# Set secrets via CLI:
+# wrangler secret put STUDIO_BEARER_TOKEN
+# wrangler secret put REALITY_PUBLIC_KEY
